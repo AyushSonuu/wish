@@ -22,6 +22,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check release asset versioning
+        run: npm test
       - name: Generate the photo gallery and build
         run: npm run build
       - name: Configure Pages

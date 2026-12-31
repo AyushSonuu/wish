@@ -10,6 +10,7 @@
   "scripts": {
     "photos": "node scripts/build-gallery.mjs",
     "dev": "node scripts/build-gallery.mjs && node scripts/serve.mjs",
-    "build": "node scripts/build-gallery.mjs --build"
+    "build": "node scripts/build-gallery.mjs --build",
+    "test": "node --test scripts/build-gallery.test.mjs"
   }
 }

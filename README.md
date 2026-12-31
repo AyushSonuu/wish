@@ -38,7 +38,7 @@ GitHub Pages is enabled for this repository with GitHub Actions as its source.
 
 Once Pages is enabled and the deployment succeeds, the site address is **https://ayushsonuu.github.io/wish/**.
 
-Run **npm run build** to create **dist/** for any static host. Relative asset paths support repository subpaths. The generated dist folder is not committed.
+Run **npm run build** to create **dist/** for any static host. Relative asset paths support repository subpaths. The generated dist folder is not committed. Each build versions its asset URLs so a browser cannot mix cached JavaScript or styles from a previous release with the new page.
 
 ## Customize
 
