@@ -153,7 +153,21 @@ function unlockMusic() {
 }
 document.addEventListener('pointerdown', unlockMusic, { passive: true });
 document.addEventListener('pointerup', unlockMusic, { passive: true });
+document.addEventListener('touchend', unlockMusic, { passive: true });
 document.addEventListener('keydown', unlockMusic);
+let scrollMusicPending = false;
+let lastScrollMusicAttempt = -Infinity;
+async function startMusicOnScroll() {
+  const now = performance.now();
+  if (soundtrack.playing || document.hidden || scrollMusicPending || now - lastScrollMusicAttempt < 1000) return;
+  scrollMusicPending = true;
+  lastScrollMusicAttempt = now;
+  try { await soundtrack.tryAutoplay(); } catch { /* A tap may still be required by the browser. */ }
+  finally { scrollMusicPending = false; }
+}
+document.addEventListener('wheel', startMusicOnScroll, { passive: true });
+document.addEventListener('touchmove', startMusicOnScroll, { passive: true });
+document.addEventListener('scroll', startMusicOnScroll, { passive: true, capture: true });
 async function startDefaultMusic() {
   await soundtrack.tryAutoplay();
 }

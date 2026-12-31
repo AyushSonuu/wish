@@ -24,7 +24,7 @@ Photos sort naturally by filename. Names such as 01-portrait.jpg and 02-memory.j
 
 ## Music
 
-The page includes a quiet original ambient score. Music starts automatically where the browser permits it; on phones that block autoplay, the first tap starts it. No sound button is shown.
+The page includes a quiet original ambient score. Music starts automatically where the browser permits it. Scroll and swipe gestures also retry playback; browsers that require a tap start it on the first tap anywhere. No sound button is shown.
 
 To use a song instead, put an MP3, M4A, OGG, WAV, or FLAC file in **music/**, then run **npm run photos** or push your changes. The first audio file in natural filename order becomes the soundtrack. The music/README.md file is only an instruction file and is excluded from the published site.
 
