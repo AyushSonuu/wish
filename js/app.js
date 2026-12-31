@@ -1,4 +1,5 @@
 import { AsciiRenderer } from './ascii-renderer.js';
+import { Soundtrack } from './soundtrack.js';
 
 // Personalize the letter in index.html. Photos are discovered by npm run photos.
 const $ = (selector) => document.querySelector(selector);
@@ -10,6 +11,15 @@ let toastTimer;
 let lastAdvance = performance.now();
 let renderer;
 let celebrationFrame;
+let musicRequested = true;
+let unlockingMusic = false;
+const soundtrack = new Soundtrack({ onChange: ({ playing, label, error }) => {
+  $('#music-toggle').setAttribute('aria-pressed', String(playing));
+  $('#music-toggle').setAttribute('aria-label', playing ? 'Pause background music' : 'Play gentle background music');
+  $('#music-toggle').title = label;
+  $('#music-label').textContent = playing ? 'SOUND ON' : musicRequested ? 'TAP FOR SOUND' : 'SOUND OFF';
+  if (error) toast('Music could not play. Tap the music button again, or choose another audio file.');
+} });
 
 function announce(message) { $('#announcements').textContent = message; }
 function toast(message) {
@@ -31,7 +41,8 @@ function renderProgress(progress, info = {}) {
 
 try {
   renderer = new AsciiRenderer($('#portrait-canvas'), {
-    mode: 'ascii', background: '#11150f', maxColumns: 120, revealDuration: 5400, onProgress: renderProgress,
+    mode: 'ascii', fit: 'cover', focus: { x: .55, y: .23 },
+    background: '#0b1009', autoBlend: true, maxColumns: 360, revealDuration: 8500, onProgress: renderProgress,
   });
 } catch (error) {
   console.error('The ASCII canvas could not start:', error);
@@ -143,6 +154,33 @@ function replay() {
 
 $('#replay-button').addEventListener('click', replay);
 $('#pause-button').addEventListener('click', () => setPlaying(!state.playing));
+$('#music-toggle').addEventListener('click', async () => {
+  if (soundtrack.playing) { musicRequested = false; soundtrack.pause(); }
+  else { musicRequested = true; try { await soundtrack.play(); } catch { /* The soundtrack reports its error through onChange. */ } }
+});
+async function unlockMusic(event) {
+  if (!musicRequested || soundtrack.playing || unlockingMusic || event.target.closest?.('#music-toggle')) return;
+  unlockingMusic = true;
+  try { await soundtrack.play(); } catch { /* Browsers may require another deliberate interaction. */ }
+  finally { unlockingMusic = false; }
+}
+document.addEventListener('pointerdown', unlockMusic, { passive: true });
+document.addEventListener('keydown', unlockMusic);
+async function startDefaultMusic() {
+  const started = await soundtrack.tryAutoplay();
+  if (!started && musicRequested) $('#music-label').textContent = 'TAP FOR SOUND';
+}
+$('#music-upload').addEventListener('click', () => $('#music-input').click());
+$('#music-input').addEventListener('change', async (event) => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  const source = URL.createObjectURL(file);
+  localURLs.add(source);
+  await soundtrack.setSource(source, file.name);
+  try { await soundtrack.play(); } catch { /* Error is announced by onChange. */ }
+  toast('Your music is ready for this visit. Add the audio file to music/ to include it on the published page.');
+});
 $$('[data-mode]').forEach((button) => button.addEventListener('click', () => {
   state.mode = button.dataset.mode;
   renderer?.setMode(state.mode);
@@ -155,12 +193,12 @@ $$('[data-mode]').forEach((button) => button.addEventListener('click', () => {
 
 $$('[data-add-photos]').forEach((button) => button.addEventListener('click', () => $('#photo-input').click()));
 $('#photo-input').addEventListener('change', (event) => {
-  const files = [...event.target.files].filter((file) => /.(jpe?g|png|webp|gif|avif)$/i.test(file.name));
+  const files = [...event.target.files].filter((file) => /\.(jpe?g|png|webp|gif|avif)$/i.test(file.name));
   const first = state.images.length;
   for (const file of files) {
     const src = URL.createObjectURL(file);
     localURLs.add(src);
-    const name = file.name.replace(/.[^.]+$/, '').replace(/[_-]+/g, ' ');
+    const name = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
     state.images.push({ src, name, alt: name });
   }
   if (files.length) {
@@ -177,6 +215,7 @@ async function loadGallery() {
     if (!response.ok) throw new Error(`Gallery request returned ${response.status}`);
     const manifest = await response.json();
     if (!Array.isArray(manifest.images)) throw new Error('Invalid gallery manifest');
+    if (manifest.music?.src) await soundtrack.setSource(manifest.music.src, manifest.music.name);
     state.images = manifest.images.filter((item) => item && typeof item.src === 'string' && typeof item.name === 'string');
     updateGallery();
     if (state.images.length) await selectMemory(0);
@@ -218,80 +257,9 @@ function tickCountdown() {
 tickCountdown();
 setInterval(tickCountdown, 1000);
 
-function openLetter() {
-  $('#wish-dialog').close();
-  if ($('#letter-dialog').open) return;
-  $('#letter-dialog').showModal();
-  if (window.gsap && !motionPreference.matches) window.gsap.fromTo($('#letter-dialog'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .4, ease: 'power3.out' });
-}
 function openWish() {
-  $('#letter-dialog').close();
-  if ($('#wish-dialog').open) return;
-  $('#wish-dialog').showModal();
   renderer?.burst();
-  if (window.gsap && !motionPreference.matches) {
-    window.gsap.fromTo($$('.wish-content > *'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: .8, stagger: .09, ease: 'power3.out' });
-    window.gsap.fromTo($('.wish-star'), { rotation: -100, scale: .5 }, { rotation: 0, scale: 1, duration: 1.4, ease: 'power3.out' });
-  }
-  startCelebration();
-  announce(`Happy New Year ${targetYear}. May this year be kind to you.`);
-}
-$$('[data-open-letter]').forEach((button) => button.addEventListener('click', openLetter));
-$('#celebrate-button').addEventListener('click', openWish);
-$('#letter-wish').addEventListener('click', openWish);
-$('#wish-note').addEventListener('click', openLetter);
-$$('[data-close-dialog]').forEach((button) => button.addEventListener('click', () => button.closest('dialog').close()));
-$$('dialog').forEach((dialog) => dialog.addEventListener('click', (event) => {
-  if (event.target !== dialog) return;
-  const bounds = dialog.getBoundingClientRect();
-  if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
-}));
-$('#wish-dialog').addEventListener('close', () => cancelAnimationFrame(celebrationFrame));
-
-function startCelebration() {
-  cancelAnimationFrame(celebrationFrame);
-  const canvas = $('#celebration-canvas');
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  const { width, height } = canvas.getBoundingClientRect();
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  canvas.width = Math.round(width * dpr);
-  canvas.height = Math.round(height * dpr);
-  ctx.scale(dpr, dpr);
-  const colors = ['#ccff7a', '#e8f4cb', '#809f58', '#e7c48a'];
-  if (motionPreference.matches) {
-    for (let i = 0; i < 25; i++) {
-      ctx.fillStyle = colors[i % 4];
-      ctx.globalAlpha = .3;
-      ctx.fillRect(((i * 137) % width), ((i * 97) % height), 2, 2);
-    }
-    return;
-  }
-  const start = performance.now();
-  const bursts = Array.from({ length: 8 }, (_, i) => ({
-    at: i * 650, x: (.12 + Math.random() * .76) * width, y: (.1 + Math.random() * .55) * height,
-    particles: Array.from({ length: 55 }, (_, p) => ({ angle: p / 55 * Math.PI * 2, speed: 24 + Math.random() * 80, size: 1 + Math.random() * 2, color: colors[p % colors.length], char: ['+', '*', '.', '·'][p % 4] })),
-  }));
-  const frame = (now) => {
-    if (!$('#wish-dialog').open || document.hidden || motionPreference.matches) return;
-    const time = now - start;
-    ctx.clearRect(0, 0, width, height);
-    for (const burst of bursts) {
-      const age = (time - burst.at) / 1000;
-      if (age < 0 || age > 2.7) continue;
-      for (const particle of burst.particles) {
-        const distance = particle.speed * (1 - Math.exp(-age * 1.6));
-        const x = burst.x + Math.cos(particle.angle) * distance;
-        const y = burst.y + Math.sin(particle.angle) * distance + age * age * 12;
-        ctx.globalAlpha = Math.max(0, 1 - age / 2.7) * .7;
-        ctx.fillStyle = particle.color;
-        ctx.font = `${particle.size * 5}px monospace`;
-        ctx.fillText(particle.char, x, y);
-      }
-    }
-    if (time < 7700) celebrationFrame = requestAnimationFrame(frame);
-  };
-  celebrationFrame = requestAnimationFrame(frame);
+  announce('Happy New Year. May this year be kind to you.');
 }
 
 document.addEventListener('keydown', (event) => {
@@ -303,13 +271,14 @@ document.addEventListener('keydown', (event) => {
 });
 
 setInterval(() => {
-  if (state.playing && state.loaded && state.progress === 1 && state.images.length > 1 && !document.hidden && !motionPreference.matches && !document.querySelector('dialog[open]') && performance.now() - lastAdvance > 14000) void selectMemory((state.current + 1) % state.images.length);
+  if (state.playing && state.loaded && state.progress === 1 && state.images.length > 1 && !document.hidden && !motionPreference.matches && !document.querySelector('dialog[open]') && performance.now() - lastAdvance > 22000) void selectMemory((state.current + 1) % state.images.length);
 }, 1000);
 
 document.addEventListener('visibilitychange', () => { lastAdvance = performance.now(); });
 window.addEventListener('pagehide', (event) => {
   if (event.persisted) return;
   renderer?.destroy();
+  soundtrack.destroy();
   for (const url of localURLs) URL.revokeObjectURL(url);
   cancelAnimationFrame(celebrationFrame);
 });
@@ -319,8 +288,7 @@ if (window.gsap && !motionPreference.matches) {
     .from('.site-header', { y: -12, opacity: 0, duration: .7 })
     .from('.eyebrow', { y: 12, opacity: 0, duration: .6 }, '-=.45')
     .from('.title-line', { y: 38, opacity: 0, stagger: .12, duration: 1 }, '-=.35')
-    .from('.hero-subtitle, .hero-description, .hero-actions, .countdown-block', { y: 18, opacity: 0, stagger: .09, duration: .7 }, '-=.7')
-    .from('.visual-column', { y: 24, opacity: 0, duration: 1 }, '-=.95')
-    .from('.chapter-divider, .memories-section, .letter-teaser', { y: 16, opacity: 0, stagger: .12, duration: .7 }, '-=.4');
+    .from('.hero-subtitle, .apology-inline', { y: 18, opacity: 0, stagger: .09, duration: .7 }, '-=.7')
+    ;
 }
-void loadGallery();
+void loadGallery().then(startDefaultMusic);

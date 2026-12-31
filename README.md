@@ -1,50 +1,55 @@
 # A new beginning · Happy New Year
 
-A personal New Year wish built with HTML, CSS, and JavaScript: neon lime typography, a terminal-inspired photo gallery, a thoughtful apology note, and a countdown to the next New Year at the visitor’s local midnight. The default portrait draws itself character by character in ASCII. Replay it, pause the animation, or switch to a blended view or the original photo.
+A compact, mobile-first wish and sincere apology on one screen. The full-screen portrait forms from small characters in scattered, flowing waves, then smoothly alternates between ASCII and photographic detail. Additional photos cycle automatically. The message is always visible: no dialogs or memory bank.
 
-GSAP powers the page transitions and is included locally. Fonts are also hosted in the project. No framework, package installation, API keys, CDN connection, or server is needed on GitHub Pages.
+Built with HTML, CSS, JavaScript, and locally bundled GSAP and fonts. No package installation, API keys, or external CDN is needed.
 
-## Preview locally
+## Preview
 
-Install [Node.js](https://nodejs.org/) 20 or newer, then run:
+Install Node.js 20 or newer, then run:
 
-```sh
+~~~~sh
 npm run dev
-```
+~~~~
 
-Open **http://localhost:4173**. Use the local server instead of opening `index.html` directly, because browsers restrict module scripts and loading the photo manifest from `file://` URLs.
+Open **http://localhost:4173**. Use the server rather than opening index.html directly, because browser restrictions prevent module scripts and the gallery manifest from loading over file URLs.
 
-## Add your photos
+## Add images
 
-1. Put your photos in **`images/`**. Subfolders work too. Supported extensions are JPG, JPEG, PNG, WebP, GIF, and AVIF, including uppercase extensions.
-2. For the local preview, run `npm run photos` after adding or renaming photos, then refresh the page. Restarting `npm run dev` also refreshes the gallery.
-3. For GitHub Pages, commit and push your photos. The deployment workflow discovers them automatically.
+1. Put JPG, JPEG, PNG, WebP, GIF, or AVIF photos in **images/**. Subfolders, spaces, Unicode names, and uppercase extensions work.
+2. Run **npm run photos** and refresh the local preview, or restart **npm run dev**.
+3. Commit and push the images. The GitHub Actions build discovers them automatically.
 
-Photos are naturally sorted by filename, so names such as `01-midnight.jpg`, `02-friends.jpg`, and `03-fireworks.jpg` give you control over the order. Spaces and Unicode characters are supported. The generated **`images/manifest.json`** connects the folder to the website; there is no need to edit it by hand.
+Photos sort naturally by filename. Names such as 01-portrait.jpg and 02-memory.jpg control their order. The page cycles every 22 seconds, leaving time for character construction and the blend animation. There is no need to edit images/manifest.json manually.
 
-The **Add a memory** button previews photos in the current browser session. To include them permanently on the published site, put the files in `images/` and push them to the repository.
+## Music
 
-## Publish on GitHub Pages
+The page includes a quiet original ambient score. Music starts automatically where the browser permits it; on phones that block autoplay, the first tap starts it. The sound control pauses or resumes playback.
 
-1. Add the project files to [AyushSonuu/wish](https://github.com/AyushSonuu/wish), including **`.github/workflows/deploy.yml`** and your **`images/`** folder.
-2. In the repository, open **Settings → Pages → Build and deployment → Source**, and choose **GitHub Actions**.
-3. Push to **`main`** or **`master`**. You can also launch **Deploy to GitHub Pages** from the Actions tab.
-4. Wait for the workflow to finish. Your site URL appears under **Settings → Pages** and in the deployment job.
+To use a song instead, put an MP3, M4A, OGG, WAV, or FLAC file in **music/**, then run **npm run photos** or push your changes. The first audio file in natural filename order becomes the soundtrack. The music/README.md file is only an instruction file and is excluded from the published site.
 
-The workflow runs `npm run build` to refresh the gallery and copy the website into `dist/`, then publishes that artifact. Relative asset paths support the repository URL **https://ayushsonuu.github.io/wish/**. You do not need to commit `dist/`.
+For the mood of this page, a soft piano instrumental or an instrumental version of **Iktara** works well.
+
+## GitHub Pages
+
+The workflow in **.github/workflows/deploy.yml** builds and deploys pushes to main or master. In [repository Pages settings](https://github.com/AyushSonuu/wish/settings/pages), select **GitHub Actions** as the source.
+
+GitHub Pages must be available for the repository visibility and account plan. The current private repository cannot enable Pages on the current plan. Keep it private until you deliberately choose to change its visibility or hosting plan.
+
+Once Pages is enabled and the deployment succeeds, the site address is **https://ayushsonuu.github.io/wish/**.
+
+Run **npm run build** to create **dist/** for any static host. Relative asset paths support repository subpaths. The generated dist folder is not committed.
 
 ## Customize
 
-- **`index.html`** — headings, messages, and page content.
-- **`css/`** — colors, layout, typography, and decorative animation.
-- **`js/app.js`** — gallery controls and celebration behavior.
-- **`js/ascii-renderer.js`** — the photo-to-ASCII canvas effect.
+- **index.html** — compact wish and apology text.
+- **css/immersive.css** — the full-screen composition and phone layout.
+- **js/app.js** — image cycling, music preference, and controls.
+- **js/ascii-renderer.js** — character density, waving construction, and automatic blend.
 
-The apology and New Year wish live directly in `index.html`, so you can personalize them without touching the animation code. The year and countdown update automatically.
+The image crop is tuned for the included portrait. Adjust the normalized focus coordinates in the AsciiRenderer options in js/app.js to reframe another portrait. Generation starts across the image independently of this crop point. The displayed year updates automatically.
 
-Run `npm run build` to make a fresh static release in `dist/` for another static host.
+## Third-party assets
 
-## Included third-party assets
-
-- **GSAP** is vendored in `js/vendor/gsap.min.js`. Its original copyright and [license notice](https://gsap.com/standard-license/) are retained.
-- **DM Sans** and **IBM Plex Mono** are included in `css/fonts/` under the SIL Open Font License. Each font’s license is included alongside the WOFF2 files.
+- GSAP is bundled in js/vendor/gsap.min.js, with its original copyright and [license notice](https://gsap.com/standard-license/).
+- DM Sans and IBM Plex Mono are bundled in css/fonts/ under the SIL Open Font License. Both license files are included.
