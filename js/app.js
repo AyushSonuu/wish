@@ -234,7 +234,13 @@ const targetDate = new Date(targetYear, 0, 1);
 $$('[data-year]').forEach((element) => { element.textContent = targetYear; });
 $('#target-date').textContent = `JAN 01, ${targetYear}`;
 let countdownCompleted = isNewYearDay;
+const clockDateFormatter = new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+const clockTimeFormatter = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 function tickCountdown() {
+  const currentTime = new Date();
+  $('#live-date').textContent = clockDateFormatter.format(currentTime).toUpperCase();
+  $('#live-time').textContent = clockTimeFormatter.format(currentTime);
+  $('#live-time').dateTime = currentTime.toISOString();
   const remaining = Math.max(0, targetDate.getTime() - Date.now());
   const units = { days: Math.floor(remaining / 86400000), hours: Math.floor(remaining / 3600000) % 24, minutes: Math.floor(remaining / 60000) % 60, seconds: Math.floor(remaining / 1000) % 60 };
   for (const [key, value] of Object.entries(units)) {

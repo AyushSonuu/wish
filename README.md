@@ -32,9 +32,9 @@ For the mood of this page, a soft piano instrumental or an instrumental version 
 
 ## GitHub Pages
 
-The workflow in **.github/workflows/deploy.yml** builds and deploys pushes to main or master. In [repository Pages settings](https://github.com/AyushSonuu/wish/settings/pages), select **GitHub Actions** as the source.
+The workflow in **.github/workflows/static.yml** builds and deploys pushes to main or master. In [repository Pages settings](https://github.com/AyushSonuu/wish/settings/pages), select **GitHub Actions** as the source.
 
-GitHub Pages must be available for the repository visibility and account plan. The current private repository cannot enable Pages on the current plan. Keep it private until you deliberately choose to change its visibility or hosting plan.
+GitHub Pages is enabled for this repository with GitHub Actions as its source.
 
 Once Pages is enabled and the deployment succeeds, the site address is **https://ayushsonuu.github.io/wish/**.
 
