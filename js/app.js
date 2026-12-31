@@ -11,15 +11,7 @@ let toastTimer;
 let lastAdvance = performance.now();
 let renderer;
 let celebrationFrame;
-let musicRequested = true;
-let unlockingMusic = false;
-const soundtrack = new Soundtrack({ onChange: ({ playing, label, error }) => {
-  $('#music-toggle').setAttribute('aria-pressed', String(playing));
-  $('#music-toggle').setAttribute('aria-label', playing ? 'Pause background music' : 'Play gentle background music');
-  $('#music-toggle').title = label;
-  $('#music-label').textContent = playing ? 'SOUND ON' : musicRequested ? 'TAP FOR SOUND' : 'SOUND OFF';
-  if (error) toast('Music could not play. Tap the music button again, or choose another audio file.');
-} });
+const soundtrack = new Soundtrack();
 
 function announce(message) { $('#announcements').textContent = message; }
 function toast(message) {
@@ -154,33 +146,17 @@ function replay() {
 
 $('#replay-button').addEventListener('click', replay);
 $('#pause-button').addEventListener('click', () => setPlaying(!state.playing));
-$('#music-toggle').addEventListener('click', async () => {
-  if (soundtrack.playing) { musicRequested = false; soundtrack.pause(); }
-  else { musicRequested = true; try { await soundtrack.play(); } catch { /* The soundtrack reports its error through onChange. */ } }
-});
-async function unlockMusic(event) {
-  if (!musicRequested || soundtrack.playing || unlockingMusic || event.target.closest?.('#music-toggle')) return;
-  unlockingMusic = true;
-  try { await soundtrack.play(); } catch { /* Browsers may require another deliberate interaction. */ }
-  finally { unlockingMusic = false; }
+function unlockMusic() {
+  if (soundtrack.playing) return;
+  // Touch browsers may grant audio activation on release, so retry on both ends of a tap.
+  void soundtrack.play().catch(() => {});
 }
 document.addEventListener('pointerdown', unlockMusic, { passive: true });
+document.addEventListener('pointerup', unlockMusic, { passive: true });
 document.addEventListener('keydown', unlockMusic);
 async function startDefaultMusic() {
-  const started = await soundtrack.tryAutoplay();
-  if (!started && musicRequested) $('#music-label').textContent = 'TAP FOR SOUND';
+  await soundtrack.tryAutoplay();
 }
-$('#music-upload').addEventListener('click', () => $('#music-input').click());
-$('#music-input').addEventListener('change', async (event) => {
-  const file = event.target.files[0];
-  event.target.value = '';
-  if (!file) return;
-  const source = URL.createObjectURL(file);
-  localURLs.add(source);
-  await soundtrack.setSource(source, file.name);
-  try { await soundtrack.play(); } catch { /* Error is announced by onChange. */ }
-  toast('Your music is ready for this visit. Add the audio file to music/ to include it on the published page.');
-});
 $$('[data-mode]').forEach((button) => button.addEventListener('click', () => {
   state.mode = button.dataset.mode;
   renderer?.setMode(state.mode);
@@ -280,7 +256,10 @@ setInterval(() => {
   if (state.playing && state.loaded && state.progress === 1 && state.images.length > 1 && !document.hidden && !motionPreference.matches && !document.querySelector('dialog[open]') && performance.now() - lastAdvance > 22000) void selectMemory((state.current + 1) % state.images.length);
 }, 1000);
 
-document.addEventListener('visibilitychange', () => { lastAdvance = performance.now(); });
+document.addEventListener('visibilitychange', () => {
+  lastAdvance = performance.now();
+  if (!document.hidden) void soundtrack.tryAutoplay();
+});
 window.addEventListener('pagehide', (event) => {
   if (event.persisted) return;
   renderer?.destroy();
