@@ -143,3 +143,23 @@
   #live-time { font-size:10px; letter-spacing:.8px; }
   .clock-year { padding-left:9px; border-left:1px solid #ccff7a35; font-size:6px; letter-spacing:.5px; }
 }
+
+/* A quiet terminal frame around the entire experience. */
+body.immersive::before { content:''; position:fixed; z-index:30; inset:7px; border:1px solid #b8ed7357; border-radius:7px; pointer-events:none; box-shadow:inset 0 0 24px #0c180744,0 0 12px #b8ed730b; }
+body.immersive::after { content:''; position:fixed; z-index:29; inset:11px; border:1px solid #b8ed7310; border-radius:4px; pointer-events:none; }
+.immersive .site-header { justify-content:flex-start; gap:24px; border-bottom:1px solid #b8ed7328; }
+.immersive .header-clock { position:static; transform:none; margin-left:0; padding-left:19px; padding-right:19px; border-left:1px solid #ccff7a30; border-right:1px solid #ccff7a30; }
+.immersive .music-controls { margin-left:auto; }
+@media (max-width:720px) {
+  body.immersive::before { inset:5px; border-radius:5px; }
+  body.immersive::after { inset:8px; border-radius:3px; }
+  .immersive .site-header { gap:10px; }
+  .immersive .header-clock { display:flex; flex-direction:column; align-items:flex-start; gap:3px; padding:0 0 0 10px; border:0; border-left:1px solid #ccff7a35; background:none; backdrop-filter:none; border-radius:0; }
+  .immersive .clock-date { font-size:5.5px; letter-spacing:.5px; white-space:nowrap; }
+  .immersive #live-time { font-size:10px; letter-spacing:.7px; }
+  .immersive .clock-year { display:none; }
+  .immersive .music-toggle { padding:7px 8px; min-height:32px; }
+  .immersive .music-toggle #music-label { display:none; }
+  .immersive .music-controls { padding:0; }
+}
+@media (max-width:350px) { .immersive .wordmark { font-size:14px; } .immersive .site-header { gap:8px; } .immersive .header-clock { padding-left:8px; } }
