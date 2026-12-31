@@ -1,0 +1,15 @@
+{
+  "name": "new-year-frequency",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A New Year photo gallery with an animated ASCII terminal.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "photos": "node scripts/build-gallery.mjs",
+    "dev": "node scripts/build-gallery.mjs && node scripts/serve.mjs",
+    "build": "node scripts/build-gallery.mjs --build"
+  }
+}

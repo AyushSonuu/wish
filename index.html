@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10120f" />
+    <meta name="description" content="A little New Year wish, a memory made of characters, and a note from the heart." />
+    <title>A new beginning · Happy New Year</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="stylesheet" href="./css/style.css" />
+    <script src="./js/vendor/gsap.min.js" defer></script>
+    <script type="module" src="./js/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#experience">Skip to the experience</a>
+    <div class="ambient-grid" aria-hidden="true"></div>
+    <div class="site-shell">
+      <header class="site-header">
+        <a class="wordmark" href="#experience" aria-label="New beginning home"><span class="logo-mark" aria-hidden="true">&gt;_</span> new<span class="muted">beginning</span><span class="logo-dot">.</span></a>
+        <nav aria-label="Main navigation">
+          <a class="nav-link active" href="#experience">The experience</a>
+          <a class="nav-link" href="#memories">Our memories</a>
+          <button class="nav-link" type="button" data-open-letter>A little note <span aria-hidden="true">↗</span></button>
+        </nav>
+        <span class="header-status mono"><span class="status-dot"></span> A FRESH START</span>
+      </header>
+
+      <main>
+        <section class="hero" id="experience" aria-labelledby="hero-title">
+          <div class="hero-copy">
+            <div class="eyebrow entrance"><span class="tiny-star" aria-hidden="true">✳</span><span>ANOTHER YEAR. ANOTHER CHANCE.</span></div>
+            <h1 id="hero-title"><span class="title-line">Happy</span><span class="title-line">New <em>Year</em><span class="lime">.</span></span></h1>
+            <p class="hero-subtitle entrance">A new year. A new frequency.</p>
+            <p class="hero-description entrance">For the memories I hold close, the lessons I’m learning,<br class="desktop-break" /> and the happiness I’ll always wish for you.</p>
+            <div class="hero-actions entrance">
+              <button class="button button-primary" id="celebrate-button" type="button"><span>A wish for you</span><span aria-hidden="true">↗</span></button>
+              <button class="button button-text" type="button" data-open-letter>A note from my heart <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="countdown-block entrance">
+              <div class="countdown-label mono"><span class="status-dot"></span><span id="countdown-caption">THE NEXT CHAPTER STARTS IN</span></div>
+              <div class="countdown" role="timer" aria-label="Time until New Year">
+                <div class="time-unit"><span id="days">00</span><span class="time-label">DAYS</span></div><span class="time-separator" aria-hidden="true">:</span>
+                <div class="time-unit"><span id="hours">00</span><span class="time-label">HOURS</span></div><span class="time-separator" aria-hidden="true">:</span>
+                <div class="time-unit"><span id="minutes">00</span><span class="time-label">MINUTES</span></div><span class="time-separator" aria-hidden="true">:</span>
+                <div class="time-unit"><span id="seconds">00</span><span class="time-label">SECONDS</span></div>
+              </div>
+              <div class="countdown-foot mono"><span id="target-date">JAN 01, 2027</span><span class="time-zone">YOUR LOCAL MIDNIGHT <span aria-hidden="true">↗</span></span></div>
+            </div>
+          </div>
+
+          <div class="visual-column">
+            <div class="orbit-star" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M60 0v120M0 60h120M17.5 17.5l85 85M17.5 102.5l85-85M37 4.5l46 111M4.5 37l111 46M4.5 83l111-46M37 115.5l46-111"/></svg></div>
+            <div class="terminal-window" id="terminal-window">
+              <div class="terminal-titlebar"><div class="window-dots" aria-hidden="true"><i></i><i></i><i></i></div><span class="mono" id="terminal-filename">memory_001.ascii</span><span class="terminal-symbol" aria-hidden="true">⌘</span></div>
+              <div class="terminal-command mono"><span class="lime">❯</span> render memory <span class="command-option">--with-love</span><span class="typing-cursor" aria-hidden="true">▌</span></div>
+              <div class="canvas-wrap" id="canvas-wrap">
+                <div class="canvas-grid" aria-hidden="true"></div>
+                <span class="corner top-left" aria-hidden="true"></span><span class="corner top-right" aria-hidden="true"></span><span class="corner bottom-left" aria-hidden="true"></span><span class="corner bottom-right" aria-hidden="true"></span>
+                <canvas id="portrait-canvas" role="img" aria-label="A memory rendered one character at a time"></canvas>
+                <div class="canvas-empty" id="canvas-empty" hidden><span class="empty-glyph" aria-hidden="true">[ + ]</span><p>Your memories belong here.</p><button type="button" class="button button-small" data-add-photos>Choose photos</button></div>
+                <span class="canvas-side-label mono" aria-hidden="true">EVERY CHARACTER, A LITTLE MEMORY</span>
+                <div class="render-badge mono"><span class="status-dot"></span><span id="render-status">INITIALIZING</span></div>
+                <span class="render-percent mono" id="render-percent">000%</span>
+              </div>
+              <div class="render-progress" aria-hidden="true"><span id="render-progress-fill"></span></div>
+              <div class="terminal-toolbar">
+                <div class="mode-switch" role="group" aria-label="Image style"><button type="button" data-mode="ascii" aria-pressed="true">ASCII</button><button type="button" data-mode="blend" aria-pressed="false">BLEND</button><button type="button" data-mode="photo" aria-pressed="false">PHOTO</button></div>
+                <div class="playback-controls"><button class="icon-button" type="button" id="replay-button" title="Replay character animation" aria-label="Replay character animation">↻</button><button class="icon-button" type="button" id="pause-button" title="Pause animation" aria-label="Pause animation" aria-pressed="false"><svg id="pause-icon" width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M2 1v12M10 1v12" stroke="currentColor" stroke-width="3"/></svg></button></div>
+              </div>
+              <div class="terminal-footer mono"><span id="character-count">CHARACTERS → MEMORIES</span><span>UTF-8 <span class="lime">●</span></span></div>
+            </div>
+            <div class="visual-caption mono"><span><span class="lime">✳</span> NOT JUST PIXELS. LITTLE PIECES OF US.</span><span id="image-counter">01 / 01</span></div>
+          </div>
+        </section>
+
+        <div class="chapter-divider"><span class="mono">GOOD THINGS TAKE A LITTLE TIME</span><span class="divider-line"></span><span class="divider-star" aria-hidden="true">✳</span><span class="divider-line short"></span><span class="mono">SO DO NEW BEGINNINGS</span></div>
+
+        <section class="memories-section" id="memories" aria-labelledby="memories-heading">
+          <div class="memories-intro"><span class="section-index mono">01 / THE MEMORY BANK</span><h2 id="memories-heading">Moments worth<br /> holding on to<span class="lime">.</span></h2><p>Same memories. A whole new way to see them.</p><span class="memory-count mono" id="memory-count">LOADING MEMORIES…</span></div>
+          <div class="memory-gallery" id="memory-gallery" aria-label="Choose a memory"></div>
+          <button class="add-memory" type="button" data-add-photos><span class="add-plus" aria-hidden="true">+</span><span>Add a memory</span><span class="mono">JPG, PNG, WEBP & MORE</span></button>
+          <input type="file" id="photo-input" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple hidden />
+        </section>
+
+        <section class="letter-teaser" aria-labelledby="letter-heading"><span class="note-mark" aria-hidden="true">↳</span><div><span class="section-index mono">02 / SOMETHING I WANT YOU TO KNOW</span><h2 id="letter-heading">A little honesty. A lot of heart.</h2><p>I can’t rewrite yesterday. But I can take responsibility, and choose to do better.</p></div><button class="note-link" type="button" data-open-letter>Read my note <span aria-hidden="true">↗</span></button></section>
+      </main>
+
+      <footer class="site-footer mono"><span>MADE OF MEMORIES <span class="lime" aria-hidden="true">✳</span> MEANT WITH LOVE</span><span>HELLO, <span data-year>2027</span><span class="lime">_</span></span><a href="#experience">BACK TO THE TOP ↑</a></footer>
+    </div>
+
+    <dialog class="letter-dialog" id="letter-dialog" aria-labelledby="letter-title"><button class="dialog-close" type="button" data-close-dialog aria-label="Close note">×</button><span class="section-index mono">A NOTE FROM MY HEART</span><h2 id="letter-title">I’m sorry<span class="lime">.</span></h2><div class="letter-content"><p>Happy New Year.</p><p>I’ve been thinking about my actions, and I want to be honest with you. I acted selfishly. I put what I wanted ahead of how you felt, and I’m sorry for the hurt I caused.</p><p>I take responsibility for my choices and the damage they caused. I’m not writing this to make excuses, ask you to forget, or expect anything in return.</p><p>I can’t change what happened. What I can do is learn from it, work on myself, and let my actions show that I’m trying to do better. I’ll respect your feelings and whatever space you need.</p><p>As this new year begins, I hope it brings you peace, happiness, and so many reasons to smile. You deserve kindness, care, and good things.</p><p class="letter-signature">Here’s to a gentler year.<br /><span>With honesty, and a heart that’s learning.</span></p></div><button class="button button-primary letter-wish" id="letter-wish" type="button">A wish for your new year <span aria-hidden="true">✳</span></button></dialog>
+    <dialog class="wish-dialog" id="wish-dialog" aria-labelledby="wish-title"><canvas id="celebration-canvas" aria-hidden="true"></canvas><button class="dialog-close" type="button" data-close-dialog aria-label="Close New Year wish">×</button><div class="wish-content"><span class="wish-star lime" aria-hidden="true">✳</span><span class="section-index mono">A FRESH PAGE. A GENTLER BEGINNING.</span><h2 id="wish-title">Happy<br /><em>New Year.</em></h2><span class="wish-year mono" data-year>2027</span><p>May this year be kind to you.<br />May it bring you peace, beautiful little moments,<br />and every happiness your heart deserves.</p><button class="button button-outline" type="button" id="wish-note">A note from my heart <span aria-hidden="true">↗</span></button><span class="wish-signoff mono">SOME WISHES COME STRAIGHT FROM THE HEART.</span></div></dialog>
+    <div class="toast mono" id="toast" role="status" hidden></div>
+    <div class="sr-only" id="announcements" aria-live="polite"></div>
+    <noscript><div class="noscript-message">Happy New Year. Please enable JavaScript to watch your memories become ASCII art.</div></noscript>
+  </body>
+</html>
